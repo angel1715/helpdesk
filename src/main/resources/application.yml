@@ -1,0 +1,10 @@
+
+spring:
+  datasource:                  # Datos de conexión
+    url: jdbc:postgresql://localhost:5433/helpdesk  # Dónde está la base
+    username: helpdesk
+    password: dev123
+  jpa:
+    hibernate:
+      ddl-auto: validate       # Hibernate solo verifica las tablas, no las modifica
+    open-in-view: false        # Evita consultas ocultas al generar la respuesta

@@ -1,0 +1,13 @@
+services:                      # Contenedores que se van a ejecutar
+  db:                          # Nombre del servicio
+    image: postgres:18         # Imagen oficial de PostgreSQL 18
+    environment:               # Configuración inicial
+      POSTGRES_DB: helpdesk    # Crea esta base de datos
+      POSTGRES_USER: helpdesk  # Crea este usuario
+      POSTGRES_PASSWORD: dev123   # Clave solo para desarrollo local
+    ports:
+      - "5433:5432"            # Puerto 5433 de tu PC -> 5432 del contenedor
+    volumes:
+      - pgdata:/var/lib/postgresql   # Conserva los datos al reiniciar
+volumes:
+  pgdata:                      # Declara el volumen
