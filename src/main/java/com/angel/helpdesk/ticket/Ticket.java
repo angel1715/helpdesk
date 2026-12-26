@@ -1,6 +1,7 @@
 package com.angel.helpdesk.ticket;
 
 import com.angel.helpdesk.common.ConflictException;
+import com.angel.helpdesk.user.User;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 import java.time.Instant;
@@ -27,16 +28,21 @@ public class Ticket {
     @Column(nullable = false, length = 20)
     private Priority priority;
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)  // Muchos tickets, un dueño
+    @JoinColumn(name = "owner_id")                        // Columna que los relaciona
+    private User owner;
+
     @CreationTimestamp                   // Hibernate pone la fecha al guardar
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
     protected Ticket() {}                // Constructor vacío que JPA exige
 
-    public Ticket(String title, String description, Priority priority) {  //El que usarás tú
+    public Ticket(String title, String description, Priority priority, User owner) {  //El que usarás tú
         this.title = title;
         this.description = description;
         this.priority = priority;
+        this.owner = owner;
     }
 
     // Getters: permiten leer los datos sin modificarlos directamente
@@ -45,6 +51,7 @@ public class Ticket {
     public String getDescription() { return description; }
     public TicketStatus getStatus() { return status; }
     public Priority getPriority() { return priority; }
+    public User getOwner() { return owner; }
     public Instant getCreatedAt() { return createdAt; }
 
     @Override

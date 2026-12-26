@@ -7,6 +7,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.data.web.PagedModel;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @RestController // Responde en JSON
@@ -19,21 +20,22 @@ public class TicketController {
         this.service = service;
     }
 
-    @PostMapping // Atiende POST
-    @ResponseStatus(HttpStatus.CREATED) // Responde 201: creado
-    public TicketResponse create(@Valid @RequestBody CreateTicketRequest request) {
-        return service.create(request); // @Valid aplica las validaciones
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public TicketResponse create(@Valid @RequestBody CreateTicketRequest request, Authentication auth) {
+        return service.create(request, auth);
     }
 
-    @GetMapping // Atiende GET
-    public PagedModel<TicketResponse> findAll(@PageableDefault(size = 10, sort = "createdAt",
-            direction = Sort.Direction.DESC) Pageable pageable) {
-        return new PagedModel<>(service.findAll(pageable)); // Datos + info de la página
+    @GetMapping
+    public PagedModel<TicketResponse> findAll(
+            @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable,
+            Authentication auth) {
+        return new PagedModel<>(service.findAll(pageable, auth));
     }
 
-    @GetMapping("/{id}") // GET /api/tickets/1
-    public TicketResponse findById(@PathVariable Long id) {
-        return service.findById(id);
+    @GetMapping("/{id}")
+    public TicketResponse findById(@PathVariable Long id, Authentication auth) {
+        return service.findById(id, auth);
     }
 
     @PatchMapping("/{id}/status") // PATCH: modifica solo una parte
