@@ -1,0 +1,33 @@
+import { Component, inject, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AuthService } from './auth';
+
+@Component({
+  selector: 'app-login',
+  imports: [ReactiveFormsModule],
+  template: `
+    <h1>HelpDesk</h1>
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <input type="email" formControlName="email" placeholder="Correo">
+      <input type="password" formControlName="password" placeholder="Contraseña">
+      <button [disabled]="form.invalid">Entrar</button>
+    </form>
+    <p>{{ message() }}</p>
+  `
+})
+export class Login {
+  private auth = inject(AuthService);
+  message = signal('');                      // Al cambiar, la pantalla se actualiza
+  form = inject(FormBuilder).nonNullable.group({
+    email: ['', [Validators.required, Validators.email]],
+    password: ['', Validators.required]
+  });
+
+  submit() {
+    const { email, password } = this.form.getRawValue();   // Lee el formulario
+    this.auth.login(email, password).subscribe({           // Envía la petición
+      next: () => this.message.set('Sesión iniciada'),
+      error: () => this.message.set('No se pudo iniciar sesión')
+    });
+  }
+}
