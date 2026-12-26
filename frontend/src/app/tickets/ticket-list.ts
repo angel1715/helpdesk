@@ -3,13 +3,15 @@ import { httpResource } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { TicketPage } from './ticket';
+import { TicketForm } from './ticket-form';
 
 @Component({
   selector: 'app-ticket-list',
-  imports: [DatePipe],                       // Para dar formato a fechas
+  imports: [DatePipe, TicketForm],                       // Para dar formato a fechas
   template: `
     <h1>Tickets</h1>
     <button (click)="logout()">Salir</button>
+    <app-ticket-form (created)="refresh()" />
 
     @if (tickets.isLoading()) {
       <p>Cargando...</p>
@@ -31,6 +33,14 @@ import { TicketPage } from './ticket';
 export class TicketList {
   private router = inject(Router);
   page = signal(0);                          // Página actual
+
+  refresh() {
+    if (this.page() === 0) {
+      this.tickets.reload();      // Ya estás en la primera página: vuelve a consultar
+    } else {
+      this.page.set(0);           // Ir a la primera página consulta automáticamente
+    }
+  }
 
   // Se vuelve a consultar solo cuando cambia page()
   tickets = httpResource<TicketPage>(() => `/api/tickets?page=${this.page()}&size=5`);
