@@ -1,0 +1,45 @@
+name: CI                              # Nombre que verás en GitHub
+on:                                   # Cuándo se ejecuta
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest            # Máquina Linux temporal
+    services:
+      postgres:                       # Base de datos para las pruebas
+        image: postgres:18
+        env:
+          POSTGRES_DB: helpdesk
+          POSTGRES_USER: helpdesk
+          POSTGRES_PASSWORD: dev123
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U helpdesk -d helpdesk"
+          --health-interval 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v6     # Descarga tu código
+      - uses: actions/setup-java@v5   # Instala Java
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: maven                # Reutiliza dependencias
+      - run: sh mvnw -B test          # Ejecuta las pruebas; -B evita preguntas
+        env:
+          SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/helpdesk
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend   # Los comandos se ejecutan aquí
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci                   # Instala dependencias exactas
+      - run: npm run build            # Falla si hay errores de compilación
