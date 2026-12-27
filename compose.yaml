@@ -1,13 +1,35 @@
-services:                      # Contenedores que se van a ejecutar
-  db:                          # Nombre del servicio
-    image: postgres:18         # Imagen oficial de PostgreSQL 18
-    environment:               # Configuración inicial
-      POSTGRES_DB: helpdesk    # Crea esta base de datos
-      POSTGRES_USER: helpdesk  # Crea este usuario
-      POSTGRES_PASSWORD: dev123   # Clave solo para desarrollo local
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: helpdesk
+      POSTGRES_USER: helpdesk
+      POSTGRES_PASSWORD: dev123
     ports:
-      - "5433:5432"            # Puerto 5433 de tu PC -> 5432 del contenedor
+      - "5433:5432"
     volumes:
-      - pgdata:/var/lib/postgresql   # Conserva los datos al reiniciar
+      - pgdata:/var/lib/postgresql
+    healthcheck:                    # Comprueba que Postgres ya acepta conexiones
+      test: ["CMD-SHELL", "pg_isready -U helpdesk -d helpdesk"]
+      interval: 5s
+      retries: 10
+
+  backend:
+    build: .                        # Usa el Dockerfile de la raíz
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/helpdesk   # "db" es el nombre del servicio
+      JWT_SECRET: ${JWT_SECRET:-clave-solo-para-desarrollo-local-123456}
+    depends_on:
+      db:
+        condition: service_healthy  # Espera a la base
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "8081:80"                   # Se abre en localhost:8081
+    depends_on:
+      - backend
+
 volumes:
-  pgdata:                      # Declara el volumen
+  pgdata:
