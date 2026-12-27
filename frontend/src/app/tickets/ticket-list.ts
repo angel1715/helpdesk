@@ -1,9 +1,17 @@
 import { DatePipe } from '@angular/common';
-import { httpResource } from '@angular/common/http';
+import { httpResource , HttpClient} from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { TicketPage } from './ticket';
 import { TicketForm } from './ticket-form';
+import { AuthService } from '../auth/auth';
+
+const NEXT: Record<string, string[]> = {       // Mismas reglas que TicketStatus.java
+  OPEN: ['IN_PROGRESS', 'CLOSED'],
+  IN_PROGRESS: ['OPEN', 'RESOLVED'],
+  RESOLVED: ['IN_PROGRESS', 'CLOSED'],
+  CLOSED: []
+};
 
 @Component({
   selector: 'app-ticket-list',
@@ -12,6 +20,7 @@ import { TicketForm } from './ticket-form';
     <h1>Tickets</h1>
     <button (click)="logout()">Salir</button>
     <app-ticket-form (created)="refresh()" />
+    <p>{{ error() }}</p>
 
     @if (tickets.isLoading()) {
       <p>Cargando...</p>
@@ -20,7 +29,14 @@ import { TicketForm } from './ticket-form';
     } @else if (tickets.hasValue()) {
       <ul>
         @for (t of tickets.value().content; track t.id) {
-          <li>{{ t.title }} - {{ t.status }} - {{ t.priority }} - {{ t.createdAt | date:'short' }}</li>
+          <li>
+  {{ t.title }} - {{ t.status }} - {{ t.priority }} - {{ t.createdAt | date:'short' }}
+  @if (isStaff) {
+    @for (s of next[t.status]; track s) {
+      <button (click)="changeStatus(t.id, s)">Pasar a {{ s }}</button>
+    }
+  }
+</li>
         } @empty {
           <li>No tienes tickets</li>
         }
@@ -40,6 +56,22 @@ export class TicketList {
     } else {
       this.page.set(0);           // Ir a la primera página consulta automáticamente
     }
+  }
+
+  private http = inject(HttpClient);
+  isStaff = inject(AuthService).isStaff();
+  next = NEXT;
+  error = signal('');
+
+  changeStatus(id: number, status: string) {
+    this.error.set('');
+    this.http.patch(`/api/tickets/${id}/status`, { status }).subscribe({  // PATCH
+      next: () => this.tickets.reload(),                  // Actualiza la lista
+      error: () => {
+        this.error.set('No se pudo cambiar el estado');
+        this.tickets.reload();                            // Quizá otro agente lo cambió
+      }
+    });
   }
 
   // Se vuelve a consultar solo cuando cambia page()
