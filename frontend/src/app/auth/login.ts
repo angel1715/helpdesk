@@ -7,6 +7,7 @@ import { Router } from '@angular/router';
   selector: 'app-login',
   imports: [ReactiveFormsModule],
   template: `
+<main class="container narrow">
     <h1>HelpDesk</h1>
     <form [formGroup]="form" (ngSubmit)="submit()">
       <input type="email" formControlName="email" placeholder="Correo">
@@ -14,6 +15,7 @@ import { Router } from '@angular/router';
       <button [disabled]="form.invalid">Entrar</button>
     </form>
     <p>{{ message() }}</p>
+    </main>
   `
 })
 export class Login {

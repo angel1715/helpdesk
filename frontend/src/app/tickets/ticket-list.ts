@@ -17,8 +17,11 @@ const NEXT: Record<string, string[]> = {       // Mismas reglas que TicketStatus
   selector: 'app-ticket-list',
   imports: [DatePipe, TicketForm],                       // Para dar formato a fechas
   template: `
-    <h1>Tickets</h1>
-    <button (click)="logout()">Salir</button>
+    <main class="container">
+    <header class="header">
+  <h1>Tickets</h1>
+  <button (click)="logout()">Salir</button>
+</header>
     <app-ticket-form (created)="refresh()" />
     <p>{{ error() }}</p>
 
@@ -30,20 +33,28 @@ const NEXT: Record<string, string[]> = {       // Mismas reglas que TicketStatus
       <ul>
         @for (t of tickets.value().content; track t.id) {
           <li>
-  {{ t.title }} - {{ t.status }} - {{ t.priority }} - {{ t.createdAt | date:'short' }}
+  <h3>{{ t.title }}</h3>
+  <span class="badge">{{ t.status }}</span>
+  <span class="badge" [class]="t.priority">{{ t.priority }}</span>  <!-- Agrega LOW, MEDIUM o HIGH -->
+  <small>{{ t.createdAt | date:'short' }}</small>
   @if (isStaff) {
-    @for (s of next[t.status]; track s) {
-      <button (click)="changeStatus(t.id, s)">Pasar a {{ s }}</button>
-    }
+    <div class="actions">
+  @for (s of next[t.status]; track s) {
+    <button (click)="changeStatus(t.id, s)">Pasar a {{ s }}</button>
+  }
+</div>
   }
 </li>
         } @empty {
           <li>No tienes tickets</li>
         }
       </ul>
-      <button (click)="go(-1)" [disabled]="page() === 0">Anterior</button>
-      <button (click)="go(1)" [disabled]="page() + 1 >= tickets.value().page.totalPages">Siguiente</button>
+      <div class="actions">
+  <button (click)="go(-1)" [disabled]="page() === 0">Anterior</button>
+  <button (click)="go(1)" [disabled]="page() + 1 >= tickets.value().page.totalPages">Siguiente</button>
+</div>
     }
+    </main>
   `
 })
 export class TicketList {

@@ -1,1 +1,77 @@
 /* You can add global styles to this file, and also import other style files */
+body {                                   /* Toda la página */
+  font-family: system-ui, sans-serif;    /* Fuente del sistema */
+  background: #f4f6f8;
+  color: #1f2937;
+  margin: 0;
+}
+.container {                             /* Caja central */
+  max-width: 720px;
+  margin: 2rem auto;                     /* Centrada horizontalmente */
+  padding: 0 1rem;
+}
+.narrow { max-width: 360px; }            /* Más angosta, para el login */
+
+form {
+  display: flex;                         /* Acomoda los campos */
+  flex-direction: column;                /* Uno debajo de otro */
+  gap: .75rem;                           /* Espacio entre ellos */
+}
+input, textarea, select {
+  padding: .6rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;                    /* Esquinas redondeadas */
+  font: inherit;                         /* Misma fuente que la página */
+}
+button {
+  padding: .5rem .9rem;
+  border: 0;
+  border-radius: 6px;
+  background: #2563eb;
+  color: white;
+  cursor: pointer;
+}
+button:disabled { background: #94a3b8; cursor: not-allowed; }  /* Desactivado */
+
+ul { list-style: none; padding: 0; }     /* Quita los puntos */
+li {                                     /* Cada ticket como tarjeta */
+  background: white;
+  padding: 1rem;
+  margin-bottom: .75rem;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px #0002;           /* Sombra suave */
+}
+.badge {                                 /* Etiqueta de estado o prioridad */
+  background: #e0e7ff;
+  border-radius: 99px;
+  padding: .15rem .6rem;
+  margin-right: .4rem;
+  font-size: .8rem;
+}
+.HIGH { background: #fee2e2; color: #991b1b; }  /* Prioridad alta en rojo */
+
+h1 { margin: 0; }                  /* El encabezado controla el espacio */
+
+.header {                          /* Título y botón Salir */
+  display: flex;
+  justify-content: space-between;  /* Uno a cada extremo */
+  align-items: center;             /* Alineados verticalmente */
+  margin-bottom: 1.5rem;
+}
+form {                             /* Convierte el formulario en tarjeta */
+  background: white;
+  padding: 1.5rem;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px #0002;
+  gap: 1rem;                       /* Más espacio entre campos */
+}
+ul { margin: 2rem 0 1rem; }        /* Separa la lista del formulario */
+li { padding: 1.25rem 1.5rem; }
+li h3 { margin: 0 0 .75rem; }      /* Menos espacio sobre el título */
+
+.actions {                         /* Grupos de botones */
+  display: flex;
+  flex-wrap: wrap;                 /* Bajan de línea si no caben */
+  gap: .75rem;                     /* Separación entre botones */
+  margin-top: 1rem;
+}
